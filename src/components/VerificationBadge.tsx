@@ -10,9 +10,9 @@ export function VerificationBadge({ card }: VerificationBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tabular-nums ${
+      className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.04em] tabular-nums ${
         isLive
-          ? 'border-sky-200/80 bg-sky-50 text-sky-800 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-300'
+          ? 'border-sky-200/90 bg-sky-50 text-sky-800 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-300'
           : 'border-line bg-surface-tint text-ink-muted'
       }`}
     >

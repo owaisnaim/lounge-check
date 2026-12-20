@@ -32,10 +32,12 @@ function getSourceHostname(url: string, fallback: string): string {
 }
 
 function BenefitPanel({
+  code,
   title,
   icon,
   access,
 }: {
+  code: string;
   title: string;
   icon: React.ReactNode;
   access: LoungeAccess;
@@ -55,16 +57,20 @@ function BenefitPanel({
       className={`flex flex-col rounded-xl border p-4 sm:p-5 ${
         access.available
           ? 'border-line bg-surface'
-          : 'border-line/70 bg-canvas'
+          : 'border-dashed border-line bg-canvas/60'
       }`}
     >
-      <div className="flex items-center justify-between gap-2 text-xs font-medium text-ink-muted">
-        <span className="inline-flex items-center gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-ink-muted">
           {icon}
-          <span>{title}</span>
+          <span>{code}</span>
+          <span className="text-ink-subtle">·</span>
+          <span className="font-sans text-[11px] font-medium normal-case tracking-normal text-ink-subtle">
+            {title}
+          </span>
         </span>
         <span
-          className={`h-1.5 w-1.5 rounded-full ${
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
             access.available ? 'bg-emerald-500' : 'bg-line-strong'
           }`}
           aria-hidden="true"
@@ -72,7 +78,7 @@ function BenefitPanel({
       </div>
 
       <div
-        className={`mt-3 text-xl font-semibold tracking-tight tabular-nums ${
+        className={`mt-3 font-mono text-lg font-semibold tracking-tight tabular-nums sm:text-xl ${
           access.available ? 'text-ink' : 'text-ink-subtle'
         }`}
       >
@@ -81,22 +87,22 @@ function BenefitPanel({
 
       <div className="mt-2.5">
         {!access.available ? (
-          <span className="inline-flex items-center rounded-md border border-line bg-surface-tint px-2 py-0.5 text-[11px] font-medium text-ink-subtle">
+          <span className="inline-flex items-center rounded-[5px] border border-line bg-surface-tint px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-ink-subtle">
             Not included
           </span>
         ) : !spend.required || !spend.amountInr ? (
-          <span className="inline-flex items-center rounded-md border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-            No spend condition
+          <span className="inline-flex items-center rounded-[5px] border border-emerald-200/90 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+            No spend req
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-md border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 tabular-nums dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
+          <span className="inline-flex items-center rounded-[5px] border border-amber-200/90 bg-amber-50 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.02em] text-amber-800 tabular-nums dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
             {formatInr(spend.amountInr)} / {spend.periodLabel || 'period'}
           </span>
         )}
       </div>
 
       {details.length > 0 && (
-        <ul className="mt-4 space-y-1.5 border-t border-line/70 pt-3 text-xs leading-relaxed text-ink-muted">
+        <ul className="mt-4 space-y-1.5 border-t border-dashed border-line pt-3 text-xs leading-relaxed text-ink-muted">
           {details.map((line) => (
             <li key={line}>{line}</li>
           ))}
@@ -129,12 +135,12 @@ export function CardDetail({
       )}
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-        {/* Card header */}
-        <div className="flex flex-col gap-3.5 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        {/* Pass stub header */}
+        <div className="flex flex-col gap-3.5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex items-center gap-3">
             <IssuerMark bank={card.bank} size="lg" />
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-ink-muted">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-ink-muted">
                 <span>{card.bank}</span>
                 {card.network.length > 0 && (
                   <>
@@ -143,8 +149,8 @@ export function CardDetail({
                   </>
                 )}
                 {card.status === 'discontinued_new' && (
-                  <span className="rounded border border-amber-200/70 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
-                    Discontinued for new applicants
+                  <span className="rounded-[4px] border border-amber-200/80 bg-amber-50 px-1.5 py-0.5 text-[9.5px] font-medium text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
+                    Legacy
                   </span>
                 )}
               </div>
@@ -154,14 +160,14 @@ export function CardDetail({
               {typeof card.annualFeeInr === 'number' && (
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs tabular-nums">
                   <span
-                    className={`inline-flex items-center rounded-md border px-2 py-0.5 font-medium ${
+                    className={`inline-flex items-center rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] ${
                       card.annualFeeInr === 0
-                        ? 'border-emerald-200/80 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        ? 'border-emerald-200/90 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
                         : 'border-line bg-canvas text-ink'
                     }`}
                   >
                     {card.annualFeeInr === 0
-                      ? 'Lifetime free'
+                      ? 'LTF · ₹0 / yr'
                       : `${formatInr(card.annualFeeInr)} / yr + GST`}
                   </span>
                   {card.annualFeeNote && (
@@ -195,27 +201,36 @@ export function CardDetail({
           </button>
         </div>
 
-        {/* 3-column benefit panels */}
-        <div className="grid grid-cols-1 gap-3 bg-canvas/50 p-4 sm:grid-cols-3 sm:gap-4 sm:p-6">
+        {/* Perforated tear divider */}
+        <div className="ticket-perforation" aria-hidden="true" />
+
+        {/* 3-column pass benefit compartments */}
+        <div className="grid grid-cols-1 gap-3 bg-canvas/35 p-4 sm:grid-cols-3 sm:gap-4 sm:p-6">
           <BenefitPanel
-            title="Domestic airport"
+            code="DOM"
+            title="Airport"
             icon={<Plane className="h-3.5 w-3.5 text-ink-subtle" strokeWidth={1.75} />}
             access={card.domesticAirport}
           />
           <BenefitPanel
-            title="International airport"
+            code="INTL"
+            title="Airport"
             icon={<Globe className="h-3.5 w-3.5 text-ink-subtle" strokeWidth={1.75} />}
             access={card.internationalAirport}
           />
           <BenefitPanel
-            title="Railway lounge"
+            code="RAIL"
+            title="Lounge"
             icon={<TrainFront className="h-3.5 w-3.5 text-ink-subtle" strokeWidth={1.75} />}
             access={card.railway}
           />
         </div>
 
-        {/* Verification & sources footer */}
-        <div className="flex flex-col gap-3 border-t border-line bg-surface px-4 py-3.5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        {/* Perforated tear divider */}
+        <div className="ticket-perforation" aria-hidden="true" />
+
+        {/* Verification & sources stub footer */}
+        <div className="flex flex-col gap-3 bg-surface px-4 py-3.5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-2.5">
             <VerificationBadge card={card} />
             <button

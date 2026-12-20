@@ -892,7 +892,7 @@ export default function App() {
                             <span className="truncate text-sm font-semibold text-ink">
                               {bank}
                             </span>
-                            <span className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-muted tabular-nums">
+                            <span className="rounded-[5px] border border-line bg-surface px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-[0.04em] text-ink-muted tabular-nums">
                               {cards.length} {cards.length === 1 ? 'card' : 'cards'}
                             </span>
                           </div>
@@ -907,7 +907,7 @@ export default function App() {
                         </button>
 
                         {!isCollapsed && (
-                          <div className="divide-y divide-line/80 border-t border-line/80">
+                          <div className="divide-y divide-line/80 border-t border-dashed border-line-strong/80">
                             {cards.map((card) => {
                               const isSaved = walletIds.has(card.id);
                               const fee = formatCompactFee(card.annualFeeInr);
@@ -938,7 +938,7 @@ export default function App() {
                                         )}
                                       </div>
                                     </div>
-                                    <div className="hidden text-right text-xs tabular-nums sm:block">
+                                    <div className="hidden text-right font-mono text-[11px] tabular-nums sm:block">
                                       {fee ? (
                                         <span
                                           className={

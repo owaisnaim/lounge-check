@@ -6,11 +6,11 @@
   --color-ink: 20 20 19;
   --color-ink-muted: 87 86 79;
   --color-ink-subtle: 132 130 121;
-  --color-canvas: 250 250 248;
+  --color-canvas: 246 245 241;
   --color-surface: 255 255 255;
-  --color-surface-tint: 243 242 238;
-  --color-line: 230 228 221;
-  --color-line-strong: 212 209 199;
+  --color-surface-tint: 239 237 231;
+  --color-line: 226 223 215;
+  --color-line-strong: 204 200 189;
   --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04), 0 0 0 1px rgba(20, 20, 19, 0.02);
   --shadow-popover: 0 8px 24px -6px rgba(20, 20, 19, 0.12), 0 2px 6px rgba(20, 20, 19, 0.05);
   color-scheme: light;
@@ -20,11 +20,11 @@
   --color-ink: 244 243 239;
   --color-ink-muted: 168 166 158;
   --color-ink-subtle: 120 118 110;
-  --color-canvas: 14 14 13;
-  --color-surface: 22 22 20;
-  --color-surface-tint: 31 31 28;
-  --color-line: 43 43 39;
-  --color-line-strong: 62 62 56;
+  --color-canvas: 13 13 12;
+  --color-surface: 21 21 19;
+  --color-surface-tint: 30 30 27;
+  --color-line: 43 43 38;
+  --color-line-strong: 64 63 56;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.03);
   --shadow-popover: 0 12px 32px -6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
   color-scheme: dark;
@@ -74,4 +74,29 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+.ticket-perforation {
+  position: relative;
+  border-top: 1px dashed rgb(var(--color-line-strong));
+}
+
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background-color: rgb(var(--color-canvas));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-line));
+}
+
+.ticket-perforation::before {
+  left: -7px;
+}
+
+.ticket-perforation::after {
+  right: -7px;
 }

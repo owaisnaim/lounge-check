@@ -304,11 +304,11 @@ export function WalletCompare({
   }
 
   const statTiles: Array<{ id: WalletFilter; label: string; value: number }> = [
-    { id: 'all', label: 'Saved cards', value: counts.all },
-    { id: 'domestic', label: 'Domestic', value: counts.domestic },
-    { id: 'international', label: 'International', value: counts.international },
-    { id: 'railway', label: 'Railway', value: counts.railway },
-    { id: 'no_spend', label: 'No spend req', value: counts.no_spend },
+    { id: 'all', label: 'Saved', value: counts.all },
+    { id: 'domestic', label: 'DOM', value: counts.domestic },
+    { id: 'international', label: 'INTL', value: counts.international },
+    { id: 'railway', label: 'RAIL', value: counts.railway },
+    { id: 'no_spend', label: 'No spend', value: counts.no_spend },
   ];
 
   const quickAddBlock = (
@@ -685,8 +685,10 @@ export function WalletCompare({
                     : 'border-line bg-surface hover:border-line-strong'
                 }`}
               >
-                <div className="text-xs text-ink-muted">{stat.label}</div>
-                <div className="mt-1 text-2xl font-semibold tracking-tight text-ink tabular-nums">
+                <div className="font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-ink-muted">
+                  {stat.label}
+                </div>
+                <div className="mt-1 font-mono text-2xl font-semibold tracking-tight text-ink tabular-nums">
                   {stat.value}
                 </div>
               </button>
@@ -840,13 +842,19 @@ export function WalletCompare({
                     <col className="w-[8%]" />
                   </colgroup>
                   <thead>
-                    <tr className="border-b border-line bg-canvas/70 text-[11px] font-medium uppercase tracking-wider text-ink-subtle">
+                    <tr className="border-b border-dashed border-line-strong/80 bg-canvas/60 font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-ink-subtle">
                       <th className="py-2.5 pl-5 pr-3 font-medium">Card</th>
-                      <th className="py-2.5 px-2 font-medium">Domestic</th>
-                      <th className="py-2.5 px-2 font-medium">International</th>
-                      <th className="py-2.5 px-2 font-medium">Railway</th>
+                      <th className="py-2.5 px-2 font-medium">DOM</th>
+                      <th className="py-2.5 px-2 font-medium">INTL</th>
+                      <th className="py-2.5 px-2 font-medium">RAIL</th>
                       <th className="py-2.5 px-2 font-medium">
-                        {activeScope === 'all' ? 'Spend rule' : `${activeScope} spend`}
+                        {activeScope === 'all'
+                          ? 'Gate'
+                          : activeScope === 'domestic'
+                            ? 'DOM gate'
+                            : activeScope === 'international'
+                              ? 'INTL gate'
+                              : 'RAIL gate'}
                       </th>
                       <th className="py-2.5 px-2 font-medium">Verified</th>
                       <th className="py-2.5 pl-2 pr-5 text-right font-medium">
@@ -901,7 +909,7 @@ export function WalletCompare({
                           </td>
                           <td
                             title={card.domesticAirport?.visitsLabel}
-                            className={`truncate py-3 px-2 text-xs font-medium tabular-nums ${card.domesticAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
+                            className={`truncate py-3 px-2 font-mono text-[11px] font-medium uppercase tabular-nums ${card.domesticAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
                           >
                             {card.domesticAirport?.available
                               ? formatCompactVisits(card.domesticAirport.visitsLabel)
@@ -909,7 +917,7 @@ export function WalletCompare({
                           </td>
                           <td
                             title={card.internationalAirport?.visitsLabel}
-                            className={`truncate py-3 px-2 text-xs font-medium tabular-nums ${card.internationalAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
+                            className={`truncate py-3 px-2 font-mono text-[11px] font-medium uppercase tabular-nums ${card.internationalAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
                           >
                             {card.internationalAirport?.available
                               ? formatCompactVisits(card.internationalAirport.visitsLabel)
@@ -917,7 +925,7 @@ export function WalletCompare({
                           </td>
                           <td
                             title={card.railway?.visitsLabel}
-                            className={`truncate py-3 px-2 text-xs font-medium tabular-nums ${card.railway?.available ? 'text-ink' : 'text-ink-subtle'}`}
+                            className={`truncate py-3 px-2 font-mono text-[11px] font-medium uppercase tabular-nums ${card.railway?.available ? 'text-ink' : 'text-ink-subtle'}`}
                           >
                             {card.railway?.available
                               ? formatCompactVisits(card.railway.visitsLabel)
@@ -1034,12 +1042,12 @@ export function WalletCompare({
                       <button
                         type="button"
                         onClick={() => onSelectCard(card)}
-                        className="mt-2 grid w-full grid-cols-3 gap-2 text-left text-xs tabular-nums"
+                        className="mt-2.5 grid w-full grid-cols-3 gap-2 border-t border-dashed border-line pt-2.5 text-left font-mono text-[11px] tabular-nums"
                       >
                         <div>
-                          <div className="text-[10px] text-ink-subtle">Domestic</div>
+                          <div className="text-[9.5px] tracking-[0.06em] text-ink-subtle">DOM</div>
                           <div
-                            className={`mt-0.5 truncate font-medium ${card.domesticAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
+                            className={`mt-0.5 truncate font-medium uppercase ${card.domesticAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
                           >
                             {card.domesticAirport?.available
                               ? formatCompactVisits(card.domesticAirport.visitsLabel)
@@ -1047,9 +1055,9 @@ export function WalletCompare({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-ink-subtle">Intl</div>
+                          <div className="text-[9.5px] tracking-[0.06em] text-ink-subtle">INTL</div>
                           <div
-                            className={`mt-0.5 truncate font-medium ${card.internationalAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
+                            className={`mt-0.5 truncate font-medium uppercase ${card.internationalAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
                           >
                             {card.internationalAirport?.available
                               ? formatCompactVisits(card.internationalAirport.visitsLabel)
@@ -1057,9 +1065,9 @@ export function WalletCompare({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] text-ink-subtle">Railway</div>
+                          <div className="text-[9.5px] tracking-[0.06em] text-ink-subtle">RAIL</div>
                           <div
-                            className={`mt-0.5 truncate font-medium ${card.railway?.available ? 'text-ink' : 'text-ink-subtle'}`}
+                            className={`mt-0.5 truncate font-medium uppercase ${card.railway?.available ? 'text-ink' : 'text-ink-subtle'}`}
                           >
                             {card.railway?.available
                               ? formatCompactVisits(card.railway.visitsLabel)

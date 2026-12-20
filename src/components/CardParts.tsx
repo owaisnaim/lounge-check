@@ -122,7 +122,7 @@ export function SpendPill({
   const active = getScopedAccessList(card, scope);
   if (active.length === 0) {
     return (
-      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-line bg-surface-tint px-2 py-0.5 text-[11px] font-medium text-ink-subtle tabular-nums">
+      <span className="inline-flex items-center whitespace-nowrap rounded-[5px] border border-line bg-surface-tint px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-ink-subtle tabular-nums">
         No lounge
       </span>
     );
@@ -130,8 +130,8 @@ export function SpendPill({
   const hasRequired = active.some((a) => a.spendCondition?.required && a.spendCondition.amountInr);
   if (!hasRequired) {
     return (
-      <span className="inline-flex items-center whitespace-nowrap rounded-md border border-emerald-200/80 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 tabular-nums dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
-        No spend req
+      <span className="inline-flex items-center whitespace-nowrap rounded-[5px] border border-emerald-200/90 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-emerald-800 tabular-nums dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+        No spend
       </span>
     );
   }
@@ -140,7 +140,7 @@ export function SpendPill({
   return (
     <span
       title={fullLabel}
-      className="inline-flex max-w-full items-center truncate whitespace-nowrap rounded-md border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 tabular-nums dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300"
+      className="inline-flex max-w-full items-center truncate whitespace-nowrap rounded-[5px] border border-amber-200/90 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.02em] text-amber-800 tabular-nums dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300"
     >
       {label}
     </span>
@@ -149,13 +149,13 @@ export function SpendPill({
 
 export function AccessChips({ card }: { card: CreditCardRecord }) {
   const tags = [
-    card.domesticAirport.available ? 'Dom' : null,
-    card.internationalAirport.available ? 'Intl' : null,
-    card.railway.available ? 'Rail' : null,
+    card.domesticAirport.available ? 'DOM' : null,
+    card.internationalAirport.available ? 'INTL' : null,
+    card.railway.available ? 'RAIL' : null,
   ].filter((t): t is string => Boolean(t));
 
   if (tags.length === 0) {
-    return <span className="text-xs text-ink-subtle">—</span>;
+    return <span className="font-mono text-xs text-ink-subtle">—</span>;
   }
 
   return (
@@ -163,7 +163,7 @@ export function AccessChips({ card }: { card: CreditCardRecord }) {
       {tags.map((tag) => (
         <span
           key={tag}
-          className="rounded border border-line bg-canvas px-1.5 py-0.5 text-[10px] font-medium text-ink-muted"
+          className="rounded-[4px] border border-line bg-canvas px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.05em] text-ink-muted"
         >
           {tag}
         </span>
