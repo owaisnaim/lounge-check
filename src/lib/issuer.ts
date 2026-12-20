@@ -21,6 +21,7 @@ const ISSUER_STYLES: Record<string, IssuerStyle> = {
   'RBL Bank': { code: 'RB', bg: 'bg-slate-800', fg: 'text-slate-50' },
   'Standard Chartered': { code: 'SC', bg: 'bg-emerald-950/90', fg: 'text-emerald-50' },
   BOBCARD: { code: 'BB', bg: 'bg-orange-900/90', fg: 'text-orange-50' },
+  'Punjab National Bank': { code: 'PN', bg: 'bg-rose-900/90', fg: 'text-amber-50' },
   'CSB Bank': { code: 'CS', bg: 'bg-blue-900/90', fg: 'text-blue-50' },
   'slice SFB': { code: 'SL', bg: 'bg-purple-800', fg: 'text-purple-50' },
   OneCard: { code: 'OC', bg: 'bg-zinc-900', fg: 'text-zinc-50' },

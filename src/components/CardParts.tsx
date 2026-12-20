@@ -19,6 +19,7 @@ import hsbcIcon from '../assets/banks/hsbc.svg';
 import rblIcon from '../assets/banks/rbl.svg';
 import scIcon from '../assets/banks/sc.svg';
 import bobcardIcon from '../assets/banks/bobcard.svg';
+import pnbIcon from '../assets/banks/pnb.svg';
 import csbIcon from '../assets/banks/csb.svg';
 import sliceIcon from '../assets/banks/slice.jpg';
 import onecardIcon from '../assets/banks/onecard.jpg';
@@ -40,6 +41,7 @@ const BANK_ICON_MAP: Record<string, { src: string; fullBleed?: boolean }> = {
   'RBL Bank': { src: rblIcon },
   'Standard Chartered': { src: scIcon },
   BOBCARD: { src: bobcardIcon },
+  'Punjab National Bank': { src: pnbIcon, fullBleed: true },
   'CSB Bank': { src: csbIcon },
   'slice SFB': { src: sliceIcon, fullBleed: true },
   OneCard: { src: onecardIcon, fullBleed: true },
@@ -66,6 +68,7 @@ function resolveBankIcon(bank: string): { src: string; fullBleed?: boolean } | n
   if (key.includes('rbl')) return BANK_ICON_MAP['RBL Bank'];
   if (key.includes('standard chartered') || key === 'sc' || key === 'scb') return BANK_ICON_MAP['Standard Chartered'];
   if (key.includes('bobcard') || key.includes('baroda')) return BANK_ICON_MAP['BOBCARD'];
+  if (key.includes('punjab national') || key === 'pnb') return BANK_ICON_MAP['Punjab National Bank'];
   if (key.includes('csb')) return BANK_ICON_MAP['CSB Bank'];
   if (key.includes('slice')) return BANK_ICON_MAP['slice SFB'];
   if (key.includes('onecard') || key.includes('one card')) return BANK_ICON_MAP['OneCard'];
