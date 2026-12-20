@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  ChevronRight,
   Cloud,
   Globe,
   Lock,
@@ -63,6 +62,13 @@ function getMinSpendForSort(card: CreditCardRecord, scope: SpendScope): number {
       : 0,
   );
   return Math.min(...amounts);
+}
+
+function formatTicketVisit(access?: CreditCardRecord['domesticAirport']): string {
+  if (!access?.available) return '—';
+  const compact = formatCompactVisits(access.visitsLabel);
+  if (/^unlimited$/i.test(compact)) return 'UNLIM';
+  return compact.replace(/\s*\/\s*/g, '/').toUpperCase();
 }
 
 export function WalletCompare({
@@ -734,10 +740,10 @@ export function WalletCompare({
           </div>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
-          {/* Filter + Sort + Update all toolbar */}
-          <div className="flex flex-col gap-2.5 border-b border-line px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5 sm:py-3">
-            <div className="no-scrollbar -mx-3.5 flex items-center gap-1 overflow-x-auto px-3.5 sm:mx-0 sm:flex-wrap sm:gap-1.5 sm:overflow-visible sm:px-0">
+        <div className="space-y-4">
+          {/* Compact pill filters + Sort + Update all */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="no-scrollbar -mx-3.5 flex items-center gap-1.5 overflow-x-auto px-3.5 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {filters.map((item) => {
                 const active = filter === item.id;
                 return (
@@ -745,14 +751,14 @@ export function WalletCompare({
                     key={item.id}
                     type="button"
                     onClick={() => setFilter(item.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors tabular-nums ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors tabular-nums ${
                       active
-                        ? 'bg-ink text-surface'
-                        : 'text-ink-muted hover:bg-surface-tint hover:text-ink'
+                        ? 'border-ink bg-ink text-surface'
+                        : 'border-line bg-surface text-ink-muted hover:border-line-strong hover:text-ink'
                     }`}
                   >
                     <span>{item.label}</span>
-                    <span className={active ? 'text-surface/70' : 'text-ink-subtle'}>
+                    <span className={`font-mono text-[10px] ${active ? 'text-surface/75' : 'text-ink-subtle'}`}>
                       {item.count}
                     </span>
                   </button>
@@ -768,7 +774,7 @@ export function WalletCompare({
                 id="wallet-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as WalletSort)}
-                className="h-8 rounded-lg border border-line bg-surface px-2 text-base text-ink focus:border-ink focus:outline-none sm:text-xs"
+                className="h-8 rounded-lg border border-line bg-surface px-2 text-base text-ink shadow-card focus:border-ink focus:outline-none sm:text-xs"
               >
                 <option value="bank">By bank</option>
                 <option value="spend_asc">Lowest spend</option>
@@ -789,7 +795,7 @@ export function WalletCompare({
                     <button
                       type="button"
                       onClick={onCancelUpdateAll}
-                      className="h-8 rounded-lg border border-line px-2.5 text-xs font-medium text-ink-muted hover:border-ink hover:text-ink"
+                      className="h-8 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-muted hover:border-ink hover:text-ink"
                     >
                       Stop
                     </button>
@@ -802,7 +808,7 @@ export function WalletCompare({
                     <button
                       type="button"
                       onClick={onUpdateAll}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:border-ink"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink shadow-card transition-colors hover:border-ink"
                     >
                       <RefreshCw className="h-3 w-3 text-ink-subtle" strokeWidth={1.8} />
                       <span>Update all</span>
@@ -817,7 +823,7 @@ export function WalletCompare({
           </div>
 
           {displayed.length === 0 ? (
-            <div className="px-6 py-10 text-center">
+            <div className="rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center">
               <p className="text-sm text-ink-muted">No saved cards match this filter.</p>
               <button
                 type="button"
@@ -828,200 +834,48 @@ export function WalletCompare({
               </button>
             </div>
           ) : (
-            <>
-              {/* Desktop table — fixed aligned columns with subtle bank-group dividers */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full table-fixed border-collapse text-left text-sm">
-                  <colgroup>
-                    <col className="w-[31%]" />
-                    <col className="w-[11%]" />
-                    <col className="w-[11%]" />
-                    <col className="w-[10%]" />
-                    <col className="w-[18%]" />
-                    <col className="w-[11%]" />
-                    <col className="w-[8%]" />
-                  </colgroup>
-                  <thead>
-                    <tr className="border-b border-dashed border-line-strong/80 bg-canvas/60 font-mono text-[10px] font-medium uppercase tracking-[0.07em] text-ink-subtle">
-                      <th className="py-2.5 pl-5 pr-3 font-medium">Card</th>
-                      <th className="py-2.5 px-2 font-medium">DOM</th>
-                      <th className="py-2.5 px-2 font-medium">INTL</th>
-                      <th className="py-2.5 px-2 font-medium">RAIL</th>
-                      <th className="py-2.5 px-2 font-medium">
-                        {activeScope === 'all'
-                          ? 'Gate'
-                          : activeScope === 'domestic'
-                            ? 'DOM gate'
-                            : activeScope === 'international'
-                              ? 'INTL gate'
-                              : 'RAIL gate'}
-                      </th>
-                      <th className="py-2.5 px-2 font-medium">Verified</th>
-                      <th className="py-2.5 pl-2 pr-5 text-right font-medium">
-                        <span className="sr-only">Actions</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {displayed.map((card, idx) => {
-                      const isRowRefreshing = refreshingCardId === card.id;
-                      const fee = formatCompactFee(card.annualFeeInr);
-                      const isLive = card.verificationType === 'live_web';
-                      const isNewBank =
-                        sortBy === 'bank' && idx > 0 && displayed[idx - 1].bank !== card.bank;
-                      const rowBorderClass =
-                        idx === 0
-                          ? ''
-                          : isNewBank
-                            ? 'border-t border-line-strong'
-                            : 'border-t border-line/60';
-                      return (
-                        <tr
-                          key={card.id}
-                          className={`group transition-colors hover:bg-canvas/50 ${rowBorderClass}`}
-                        >
-                          <td className="py-3 pl-5 pr-3">
-                            <button
-                              type="button"
-                              onClick={() => onSelectCard(card)}
-                              className="flex w-full min-w-0 items-center gap-2.5 text-left"
-                            >
-                              <IssuerMark bank={card.bank} size="sm" />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-1 font-medium text-ink group-hover:underline underline-offset-4">
-                                  <span className="truncate">{card.name}</span>
-                                  <ChevronRight
-                                    className="h-3.5 w-3.5 shrink-0 text-ink-subtle opacity-0 transition-opacity group-hover:opacity-100"
-                                    strokeWidth={1.8}
-                                  />
-                                </div>
-                                <div className="truncate text-[11px] text-ink-muted tabular-nums">
-                                  {card.bank}
-                                  {fee && (
-                                    <span className="text-ink-subtle">
-                                      {' · '}
-                                      {fee === 'Free' ? 'LTF' : `${fee}/yr`}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </button>
-                          </td>
-                          <td
-                            title={card.domesticAirport?.visitsLabel}
-                            className={`truncate py-3 px-2 font-mono text-[11px] font-medium uppercase tabular-nums ${card.domesticAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
-                          >
-                            {card.domesticAirport?.available
-                              ? formatCompactVisits(card.domesticAirport.visitsLabel)
-                              : '—'}
-                          </td>
-                          <td
-                            title={card.internationalAirport?.visitsLabel}
-                            className={`truncate py-3 px-2 font-mono text-[11px] font-medium uppercase tabular-nums ${card.internationalAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
-                          >
-                            {card.internationalAirport?.available
-                              ? formatCompactVisits(card.internationalAirport.visitsLabel)
-                              : '—'}
-                          </td>
-                          <td
-                            title={card.railway?.visitsLabel}
-                            className={`truncate py-3 px-2 font-mono text-[11px] font-medium uppercase tabular-nums ${card.railway?.available ? 'text-ink' : 'text-ink-subtle'}`}
-                          >
-                            {card.railway?.available
-                              ? formatCompactVisits(card.railway.visitsLabel)
-                              : '—'}
-                          </td>
-                          <td className="py-3 px-2">
-                            <SpendPill card={card} scope={activeScope} compact />
-                          </td>
-                          <td
-                            title={isLive ? 'Live web verified' : 'Curated baseline'}
-                            className="truncate py-3 px-2 text-[11px] text-ink-muted tabular-nums"
-                          >
-                            <span className="inline-flex items-center gap-1.5">
-                              <span
-                                className={`h-1.5 w-1.5 shrink-0 rounded-full ${isLive ? 'bg-sky-500' : 'bg-emerald-500'}`}
-                                aria-hidden="true"
-                              />
-                              <span>{formatDate(card.lastVerified)}</span>
-                            </span>
-                          </td>
-                          <td className="py-3 pl-2 pr-5 text-right">
-                            <div className="inline-flex items-center gap-0.5 transition-opacity md:opacity-50 md:group-hover:opacity-100 md:focus-within:opacity-100">
-                              <button
-                                type="button"
-                                disabled={isRowRefreshing || Boolean(updatingAll)}
-                                onClick={() => handleRowRefresh(card)}
-                                aria-label={`Re-verify ${card.name}`}
-                                title="Re-verify live"
-                                className="rounded-md p-1.5 text-ink-subtle transition-colors hover:bg-surface-tint hover:text-ink disabled:opacity-40"
-                              >
-                                <RefreshCw
-                                  className={`h-3.5 w-3.5 ${isRowRefreshing ? 'animate-spin' : ''}`}
-                                  strokeWidth={1.75}
-                                />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveWithUndo(card)}
-                                aria-label={`Remove ${card.name}`}
-                                title="Remove"
-                                className="rounded-md p-1.5 text-ink-subtle transition-colors hover:bg-surface-tint hover:text-ink"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile list — uniform cards with subtle bank-group dividers */}
-              <div className="md:hidden">
-                {displayed.map((card, idx) => {
-                  const isRowRefreshing = refreshingCardId === card.id;
-                  const fee = formatCompactFee(card.annualFeeInr);
-                  const isLive = card.verificationType === 'live_web';
-                  const isNewBank =
-                    sortBy === 'bank' && idx > 0 && displayed[idx - 1].bank !== card.bank;
-                  const rowBorderClass =
-                    idx === 0
-                      ? ''
-                      : isNewBank
-                        ? 'border-t border-line-strong'
-                        : 'border-t border-line/60';
-                  return (
-                    <div key={card.id} className={`px-4 py-3 ${rowBorderClass}`}>
-                      <div className="flex items-center justify-between gap-2">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+              {displayed.map((card) => {
+                const isRowRefreshing = refreshingCardId === card.id;
+                const fee = formatCompactFee(card.annualFeeInr);
+                const isLive = card.verificationType === 'live_web';
+                const domLabel = formatTicketVisit(card.domesticAirport);
+                const intlLabel = formatTicketVisit(card.internationalAirport);
+                const railLabel = formatTicketVisit(card.railway);
+                return (
+                  <article
+                    key={card.id}
+                    className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-all hover:border-line-strong"
+                  >
+                    {/* Top boarding-pass stub */}
+                    <div className="flex flex-1 flex-col p-4 pb-3.5">
+                      <div className="flex items-start justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => onSelectCard(card)}
-                          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                          className="text-left focus:outline-none"
+                          aria-label={`Open ${card.bank} ${card.name}`}
                         >
-                          <IssuerMark bank={card.bank} size="sm" />
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-ink">{card.name}</div>
-                            <div className="truncate text-[11px] text-ink-muted tabular-nums">
-                              {card.bank}
-                              {fee && (
-                                <span className="text-ink-subtle">
-                                  {' · '}
-                                  {fee === 'Free' ? 'LTF' : `${fee}/yr`}
-                                </span>
-                              )}
-                            </div>
-                          </div>
+                          <IssuerMark bank={card.bank} size="md" />
                         </button>
-                        <div className="flex shrink-0 items-center">
+
+                        <div className="flex items-center gap-0.5 transition-opacity md:opacity-40 md:group-hover:opacity-100 md:focus-within:opacity-100">
+                          <span
+                            title={
+                              isLive
+                                ? `Live web verified · ${formatDate(card.lastVerified)}`
+                                : `Curated · ${formatDate(card.lastVerified)}`
+                            }
+                            className={`mr-1 h-1.5 w-1.5 rounded-full ${isLive ? 'bg-sky-500' : 'bg-emerald-500'}`}
+                            aria-hidden="true"
+                          />
                           <button
                             type="button"
                             disabled={isRowRefreshing || Boolean(updatingAll)}
                             onClick={() => handleRowRefresh(card)}
                             aria-label={`Re-verify ${card.name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-subtle hover:bg-surface-tint hover:text-ink disabled:opacity-40"
+                            title="Re-verify live"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-surface-tint hover:text-ink disabled:opacity-40 md:h-7 md:w-7"
                           >
                             <RefreshCw
                               className={`h-3.5 w-3.5 ${isRowRefreshing ? 'animate-spin' : ''}`}
@@ -1032,7 +886,8 @@ export function WalletCompare({
                             type="button"
                             onClick={() => handleRemoveWithUndo(card)}
                             aria-label={`Remove ${card.name}`}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-subtle hover:bg-surface-tint hover:text-ink"
+                            title="Remove"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-surface-tint hover:text-ink md:h-7 md:w-7"
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                           </button>
@@ -1042,55 +897,74 @@ export function WalletCompare({
                       <button
                         type="button"
                         onClick={() => onSelectCard(card)}
-                        className="mt-2.5 grid w-full grid-cols-3 gap-2 border-t border-dashed border-line pt-2.5 text-left font-mono text-[11px] tabular-nums"
+                        className="mt-3 block w-full text-left focus:outline-none"
                       >
-                        <div>
-                          <div className="text-[9.5px] tracking-[0.06em] text-ink-subtle">DOM</div>
-                          <div
-                            className={`mt-0.5 truncate font-medium uppercase ${card.domesticAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
-                          >
-                            {card.domesticAirport?.available
-                              ? formatCompactVisits(card.domesticAirport.visitsLabel)
-                              : '—'}
-                          </div>
+                        <div className="truncate text-[11px] font-medium text-ink-muted">
+                          {card.bank}
                         </div>
-                        <div>
-                          <div className="text-[9.5px] tracking-[0.06em] text-ink-subtle">INTL</div>
-                          <div
-                            className={`mt-0.5 truncate font-medium uppercase ${card.internationalAirport?.available ? 'text-ink' : 'text-ink-subtle'}`}
-                          >
-                            {card.internationalAirport?.available
-                              ? formatCompactVisits(card.internationalAirport.visitsLabel)
-                              : '—'}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-[9.5px] tracking-[0.06em] text-ink-subtle">RAIL</div>
-                          <div
-                            className={`mt-0.5 truncate font-medium uppercase ${card.railway?.available ? 'text-ink' : 'text-ink-subtle'}`}
-                          >
-                            {card.railway?.available
-                              ? formatCompactVisits(card.railway.visitsLabel)
-                              : '—'}
-                          </div>
+                        <div className="mt-0.5 truncate text-[17px] font-semibold tracking-tight text-ink group-hover:underline underline-offset-4">
+                          {card.name}
                         </div>
                       </button>
 
-                      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] tabular-nums">
-                        <SpendPill card={card} scope={activeScope} compact />
-                        <span className="inline-flex shrink-0 items-center gap-1.5 text-ink-subtle">
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${isLive ? 'bg-sky-500' : 'bg-emerald-500'}`}
-                            aria-hidden="true"
-                          />
-                          <span>{formatDate(card.lastVerified)}</span>
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-3.5">
+                        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.02em] text-ink-muted tabular-nums">
+                          {fee ? (fee === 'Free' ? 'FREE' : `${fee.toUpperCase()}/YR`) : '—'}
                         </span>
+                        <SpendPill card={card} scope={activeScope} compact />
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            </>
+
+                    {/* Perforated tear divider with side notch cutouts */}
+                    <div className="ticket-perforation" aria-hidden="true" />
+
+                    {/* Bottom pass stamps stub */}
+                    <button
+                      type="button"
+                      onClick={() => onSelectCard(card)}
+                      className="flex items-center gap-1.5 bg-canvas/35 px-3.5 py-2.5 text-left font-mono text-[10px] uppercase tracking-[0.02em] tabular-nums focus:outline-none"
+                    >
+                      <span
+                        className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-[4px] border px-1.5 py-1 ${
+                          card.domesticAirport?.available
+                            ? 'border-line bg-surface font-medium text-ink'
+                            : 'border-line/70 bg-transparent text-ink-subtle'
+                        }`}
+                        title={card.domesticAirport?.visitsLabel}
+                      >
+                        <span className="text-ink-subtle">DOM</span>
+                        <span className="opacity-40">·</span>
+                        <span className="truncate">{domLabel}</span>
+                      </span>
+                      <span
+                        className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-[4px] border px-1.5 py-1 ${
+                          card.internationalAirport?.available
+                            ? 'border-line bg-surface font-medium text-ink'
+                            : 'border-line/70 bg-transparent text-ink-subtle'
+                        }`}
+                        title={card.internationalAirport?.visitsLabel}
+                      >
+                        <span className="text-ink-subtle">INTL</span>
+                        <span className="opacity-40">·</span>
+                        <span className="truncate">{intlLabel}</span>
+                      </span>
+                      <span
+                        className={`inline-flex min-w-0 flex-1 items-center justify-center gap-1 truncate rounded-[4px] border px-1.5 py-1 ${
+                          card.railway?.available
+                            ? 'border-line bg-surface font-medium text-ink'
+                            : 'border-line/70 bg-transparent text-ink-subtle'
+                        }`}
+                        title={card.railway?.visitsLabel}
+                      >
+                        <span className="text-ink-subtle">RAIL</span>
+                        <span className="opacity-40">·</span>
+                        <span className="truncate">{railLabel}</span>
+                      </span>
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
       )}

@@ -85,18 +85,18 @@
 .ticket-perforation::after {
   content: '';
   position: absolute;
-  top: -7px;
-  height: 14px;
-  width: 14px;
+  top: -6px;
+  height: 12px;
+  width: 12px;
   border-radius: 9999px;
   background-color: rgb(var(--color-canvas));
   box-shadow: inset 0 0 0 1px rgb(var(--color-line));
 }
 
 .ticket-perforation::before {
-  left: -7px;
+  left: -6px;
 }
 
 .ticket-perforation::after {
-  right: -7px;
+  right: -6px;
 }

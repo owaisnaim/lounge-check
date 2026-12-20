@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, CreditCard, Monitor, Moon, Plus, Sun, X } from 'lucide-react';
+import { Check, ChevronDown, Monitor, Moon, Plus, Sun, Ticket, X } from 'lucide-react';
 import { CURATED_CARDS } from './data/cards';
 import type { CreditCardRecord } from './types/card';
 import { formatCompactFee, isSpendFreeLoungeCard, searchCards } from './lib/search';
@@ -644,60 +644,21 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="sticky top-0 z-20 border-b border-line/80 bg-surface/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3.5 sm:px-6">
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              setLiveNotice(null);
-              navigateTo('wallet', null);
-            }}
-            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold tracking-tight text-ink"
-          >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-surface">
-              <CreditCard className="h-3.5 w-3.5" strokeWidth={2} />
-            </span>
-            <span className="max-[359px]:hidden">LoungeCheck</span>
-          </button>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <nav
-              aria-label="Primary"
-              className="inline-flex items-center rounded-lg border border-line bg-surface-tint p-0.5 text-xs"
+      <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-md">
+        <div className="mx-auto max-w-5xl px-3.5 sm:px-6">
+          <div className="flex h-12 items-center justify-between gap-2 sm:h-13">
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setLiveNotice(null);
+                navigateTo('wallet', null);
+              }}
+              className="inline-flex shrink-0 items-center gap-2 text-base font-semibold tracking-tight text-ink"
             >
-              <button
-                type="button"
-                onClick={() => navigateTo('wallet', null)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all tabular-nums sm:px-3 ${
-                  view === 'wallet'
-                    ? 'bg-surface text-ink shadow-sm'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                <span>My Cards</span>
-                <span
-                  className={`rounded px-1 text-[10px] ${
-                    view === 'wallet'
-                      ? 'bg-surface-tint text-ink'
-                      : 'bg-line/70 text-ink-muted'
-                  }`}
-                >
-                  {wallet.length}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo('lookup', null)}
-                className={`rounded-md px-2.5 py-1 font-medium transition-all sm:px-3 ${
-                  view === 'lookup'
-                    ? 'bg-surface text-ink shadow-sm'
-                    : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                Lookup
-              </button>
-            </nav>
+              <Ticket className="h-5 w-5 text-ink" strokeWidth={2} aria-hidden="true" />
+              <span>LoungeCheck</span>
+            </button>
 
             <button
               type="button"
@@ -710,7 +671,7 @@ export default function App() {
                     ? 'Light — click for Dark'
                     : 'Dark — click for Auto'
               }
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-canvas/70 text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
             >
               {themeMode === 'auto' ? (
                 <Monitor className="h-3.5 w-3.5" strokeWidth={1.8} />
@@ -721,6 +682,42 @@ export default function App() {
               )}
             </button>
           </div>
+
+          <nav
+            aria-label="Primary"
+            className="flex items-center gap-5 border-t border-line/60 text-xs sm:text-[13px]"
+          >
+            <button
+              type="button"
+              onClick={() => navigateTo('wallet', null)}
+              className={`relative inline-flex items-center gap-1.5 py-2.5 font-medium transition-colors tabular-nums ${
+                view === 'wallet'
+                  ? 'text-ink'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <span>My Cards</span>
+              <span className="font-mono text-[11px] text-ink-subtle">({wallet.length})</span>
+              {view === 'wallet' && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-ink" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('lookup', null)}
+              className={`relative inline-flex items-center gap-1.5 py-2.5 font-medium transition-colors ${
+                view === 'lookup'
+                  ? 'text-ink'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <span>Lookup</span>
+              <span className="font-mono text-[11px] text-ink-subtle">({CURATED_CARDS.length})</span>
+              {view === 'lookup' && (
+                <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-ink" />
+              )}
+            </button>
+          </nav>
         </div>
       </header>
 
