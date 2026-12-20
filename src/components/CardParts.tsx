@@ -127,7 +127,9 @@ export function SpendPill({
       </span>
     );
   }
-  const hasRequired = active.some((a) => a.spendCondition?.required && a.spendCondition.amountInr);
+  const hasRequired = active.some(
+    (a) => a.spendCondition?.required && a.spendCondition.amountInr !== 0,
+  );
   if (!hasRequired) {
     return (
       <span className="inline-flex items-center whitespace-nowrap rounded-[5px] border border-emerald-200/90 bg-emerald-50 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.03em] text-emerald-800 tabular-nums dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">

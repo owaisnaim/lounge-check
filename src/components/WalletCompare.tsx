@@ -19,7 +19,7 @@ import {
   formatCompactVisits,
   formatDate,
   formatInr,
-  getScopedAccessList,
+  getQuarterlySpendSortValue,
   isSpendFreeLoungeCard,
   searchCards,
   type SpendScope,
@@ -51,17 +51,6 @@ interface WalletCompareProps {
   onConnect: (username: string, password?: string) => Promise<{ needsPassword?: boolean; error?: string }>;
   onDisconnect: () => void;
   onSetPassword: (password: string) => Promise<{ error?: string }>;
-}
-
-function getMinSpendForSort(card: CreditCardRecord, scope: SpendScope): number {
-  const active = getScopedAccessList(card, scope);
-  if (active.length === 0) return Number.POSITIVE_INFINITY;
-  const amounts = active.map((a) =>
-    a.spendCondition?.required && typeof a.spendCondition.amountInr === 'number'
-      ? a.spendCondition.amountInr
-      : 0,
-  );
-  return Math.min(...amounts);
 }
 
 function formatTicketVisit(access?: CreditCardRecord['domesticAirport']): string {
@@ -199,7 +188,8 @@ export function WalletCompare({
     if (sortBy === 'spend_asc') {
       return [...list].sort(
         (a, b) =>
-          getMinSpendForSort(a, activeScope) - getMinSpendForSort(b, activeScope) ||
+          getQuarterlySpendSortValue(a, activeScope) -
+            getQuarterlySpendSortValue(b, activeScope) ||
           a.bank.localeCompare(b.bank) ||
           a.name.localeCompare(b.name),
       );

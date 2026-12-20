@@ -1,4 +1,4 @@
-import type { CreditCardRecord } from '../types/card';
+import type { CreditCardRecord, SpendCondition } from '../types/card';
 
 function normalize(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9+]+/g, ' ').trim();
@@ -154,6 +154,42 @@ export function formatCompactVisits(visitsLabel: string): string {
     .replace(/\s*\/\s*month$/i, ' / mo');
 }
 
+export function getQuarterlySpendSortValue(
+  card: CreditCardRecord,
+  scope: SpendScope = 'all',
+): number {
+  const active = getScopedAccessList(card, scope);
+  if (active.length === 0) return Number.POSITIVE_INFINITY;
+
+  const amounts = active.map((a) => normalizeSpendToQuarter(a.spendCondition));
+  return Math.max(...amounts);
+}
+
+function normalizeSpendToQuarter(cond?: SpendCondition): number {
+  if (!cond?.required) return 0;
+  if (typeof cond.amountInr !== 'number') return Number.MAX_SAFE_INTEGER;
+  if (cond.amountInr <= 0) return 0;
+
+  if (cond.period === 'calendar_month' || cond.period === 'billing_cycle') {
+    return cond.amountInr * 3;
+  }
+  if (cond.period === 'annual') {
+    return cond.amountInr / 4;
+  }
+  if (cond.period === 'calendar_quarter' || cond.period === 'prev_3_months') {
+    return cond.amountInr;
+  }
+
+  const label = (cond.periodLabel || '').toLowerCase();
+  if (label.includes('billing') || (/\bmonth\b|\bmo\b/.test(label) && !/3\s*mo/.test(label))) {
+    return cond.amountInr * 3;
+  }
+  if (/\bannual\b|\byear\b|\byr\b/.test(label)) {
+    return cond.amountInr / 4;
+  }
+  return cond.amountInr;
+}
+
 export function summarizeSpendRule(
   card: CreditCardRecord,
   scope: SpendScope = 'all',
@@ -163,8 +199,14 @@ export function summarizeSpendRule(
 
   if (active.length === 0) return '—';
 
-  const required = active.filter((c) => c.required && c.amountInr);
-  if (required.length === 0) return 'None';
+  const required = active.filter((c) => c.required && typeof c.amountInr === 'number' && c.amountInr > 0);
+  if (required.length === 0) {
+    return active.some((c) => c.required && c.amountInr !== 0)
+      ? compact
+        ? 'Spend req.'
+        : 'Spend required'
+      : 'None';
+  }
 
   const unique = new Map<string, string>();
   for (const cond of required) {
