@@ -20,6 +20,15 @@ import rblIcon from '../assets/banks/rbl.svg';
 import scIcon from '../assets/banks/sc.svg';
 import bobcardIcon from '../assets/banks/bobcard.svg';
 import pnbIcon from '../assets/banks/pnb.svg';
+import canaraIcon from '../assets/banks/canara.svg';
+import ubiIcon from '../assets/banks/ubi.svg';
+import boiIcon from '../assets/banks/boi.svg';
+import indianIcon from '../assets/banks/indian.svg';
+import cbiIcon from '../assets/banks/cbi.svg';
+import iobIcon from '../assets/banks/iob.svg';
+import ucoIcon from '../assets/banks/uco.svg';
+import bomIcon from '../assets/banks/bom.svg';
+import psbIcon from '../assets/banks/psb.svg';
 import csbIcon from '../assets/banks/csb.svg';
 import sliceIcon from '../assets/banks/slice.jpg';
 import onecardIcon from '../assets/banks/onecard.jpg';
@@ -42,6 +51,15 @@ const BANK_ICON_MAP: Record<string, { src: string; fullBleed?: boolean }> = {
   'Standard Chartered': { src: scIcon },
   BOBCARD: { src: bobcardIcon },
   'Punjab National Bank': { src: pnbIcon, fullBleed: true },
+  'Canara Bank': { src: canaraIcon },
+  'Union Bank of India': { src: ubiIcon },
+  'Bank of India': { src: boiIcon },
+  'Indian Bank': { src: indianIcon },
+  'Central Bank of India': { src: cbiIcon },
+  'Indian Overseas Bank': { src: iobIcon },
+  'UCO Bank': { src: ucoIcon },
+  'Bank of Maharashtra': { src: bomIcon },
+  'Punjab & Sind Bank': { src: psbIcon },
   'CSB Bank': { src: csbIcon },
   'slice SFB': { src: sliceIcon, fullBleed: true },
   OneCard: { src: onecardIcon, fullBleed: true },
@@ -68,7 +86,18 @@ function resolveBankIcon(bank: string): { src: string; fullBleed?: boolean } | n
   if (key.includes('rbl')) return BANK_ICON_MAP['RBL Bank'];
   if (key.includes('standard chartered') || key === 'sc' || key === 'scb') return BANK_ICON_MAP['Standard Chartered'];
   if (key.includes('bobcard') || key.includes('baroda')) return BANK_ICON_MAP['BOBCARD'];
+  if (key.includes('punjab & sind') || key.includes('punjab and sind') || key === 'psb') {
+    return BANK_ICON_MAP['Punjab & Sind Bank'];
+  }
   if (key.includes('punjab national') || key === 'pnb') return BANK_ICON_MAP['Punjab National Bank'];
+  if (key.includes('canara')) return BANK_ICON_MAP['Canara Bank'];
+  if (key.includes('union bank') || key === 'ubi') return BANK_ICON_MAP['Union Bank of India'];
+  if (key.includes('central bank') || key === 'cbi') return BANK_ICON_MAP['Central Bank of India'];
+  if (key.includes('indian overseas') || key === 'iob') return BANK_ICON_MAP['Indian Overseas Bank'];
+  if (key.includes('indian bank')) return BANK_ICON_MAP['Indian Bank'];
+  if (key.includes('bank of maharashtra') || key === 'bom') return BANK_ICON_MAP['Bank of Maharashtra'];
+  if (key.includes('bank of india') || key === 'boi') return BANK_ICON_MAP['Bank of India'];
+  if (key.includes('uco')) return BANK_ICON_MAP['UCO Bank'];
   if (key.includes('csb')) return BANK_ICON_MAP['CSB Bank'];
   if (key.includes('slice')) return BANK_ICON_MAP['slice SFB'];
   if (key.includes('onecard') || key.includes('one card')) return BANK_ICON_MAP['OneCard'];
