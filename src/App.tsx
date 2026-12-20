@@ -210,6 +210,10 @@ export default function App() {
     const apply = () => {
       const dark = themeMode === 'dark' || (themeMode === 'auto' && mq.matches);
       document.documentElement.classList.toggle('dark', dark);
+      const color = dark ? '#151513' : '#FFFFFF';
+      document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
+        el.setAttribute('content', color);
+      });
     };
     apply();
     try {
