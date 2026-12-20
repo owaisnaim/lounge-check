@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ink: 20 20 19;
+  --color-ink-muted: 87 86 79;
+  --color-ink-subtle: 132 130 121;
+  --color-canvas: 250 250 248;
+  --color-surface: 255 255 255;
+  --color-surface-tint: 243 242 238;
+  --color-line: 230 228 221;
+  --color-line-strong: 212 209 199;
+  --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04), 0 0 0 1px rgba(20, 20, 19, 0.02);
+  --shadow-popover: 0 8px 24px -6px rgba(20, 20, 19, 0.12), 0 2px 6px rgba(20, 20, 19, 0.05);
+  color-scheme: light;
+}
+
+.dark {
+  --color-ink: 244 243 239;
+  --color-ink-muted: 168 166 158;
+  --color-ink-subtle: 120 118 110;
+  --color-canvas: 14 14 13;
+  --color-surface: 22 22 20;
+  --color-surface-tint: 31 31 28;
+  --color-line: 43 43 39;
+  --color-line-strong: 62 62 56;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --shadow-popover: 0 12px 32px -6px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: rgb(var(--color-canvas));
+    color: rgb(var(--color-ink));
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: rgb(var(--color-canvas));
+    color: rgb(var(--color-ink));
+  }
+
+  * {
+    border-color: rgb(var(--color-line));
+  }
+
+  button,
+  a,
+  input,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible {
+    outline: 2px solid rgb(var(--color-ink) / 0.25);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
